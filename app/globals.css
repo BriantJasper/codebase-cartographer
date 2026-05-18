@@ -97,6 +97,71 @@ body {
   border: 0;
 }
 
+/* Skip-to-content link — pinned offscreen until keyboard-focused, then
+   slides into the top-left corner as a parchment chip. */
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -3rem;
+  z-index: 100;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: top var(--dur-fast) var(--ease-plate);
+}
+.skip-link:focus { top: 0.75rem; }
+
+/* Sparse top-bar — brand wordmark + a single "How it works" link. Static
+   (not sticky) so it doesn't compete with the map artifact on /map/[id]. */
+.site-header {
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+.site-header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.85rem var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.site-header-brand {
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+.site-header-brand em { color: var(--accent); }
+.site-header-link {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  transition: color var(--dur-fast) ease;
+}
+.site-header-link:hover { color: var(--ink); }
+
+/* Parchment scrollbar. Only applied on devices with a fine pointer — touch
+   devices keep their native overlay scrollbars. */
+@media (pointer: fine) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink-soft) var(--paper-deep);
+  }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-track { background: var(--paper-deep); }
+  *::-webkit-scrollbar-thumb {
+    background: var(--ink-soft);
+    border-radius: 4px;
+    border: 2px solid var(--paper-deep);
+  }
+  *::-webkit-scrollbar-thumb:hover { background: var(--ink); }
+}
+
 .display {
   font-family: var(--font-display);
   font-weight: 400;
@@ -251,10 +316,12 @@ body {
               border-color var(--dur-base) ease;
   will-change: transform;
 }
-.card-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-lift-2);
-  border-color: var(--ink-faint);
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift-2);
+    border-color: var(--ink-faint);
+  }
 }
 
 /* Corner ornament container — absolutely positioned inside a card or hero. */
@@ -273,7 +340,9 @@ body {
 .ornament-corner.br { bottom: 10px; right: 10px; }
 
 /* Show corner ornaments more vividly on hover of a card-lift parent. */
-.card-lift:hover .ornament-corner { opacity: 0.7; }
+@media (hover: hover) and (pointer: fine) {
+  .card-lift:hover .ornament-corner { opacity: 0.7; }
+}
 
 /* Drifting sea creature for hero decoration. */
 .ornament-drift {
@@ -517,4 +586,27 @@ body {
   .phase-marquee span + span::before { content: " · "; }
   .phase-marquee { height: auto; }
   .card-lift:hover { transform: none; }
+}
+
+/* ----------------------------------------------------------------------------
+   Print — strip site chrome so the map artifact prints cleanly on its own.
+   ---------------------------------------------------------------------------- */
+@media print {
+  .site-header,
+  footer,
+  .skip-link,
+  .map-actions-print-hide {
+    display: none !important;
+  }
+  body { background: white; }
+  .map-reveal {
+    animation: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+  .card-lift {
+    box-shadow: none !important;
+    border-color: #d4cdb8 !important;
+  }
+  a { color: inherit; text-decoration: none; }
 }

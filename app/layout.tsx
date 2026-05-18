@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Cardo, EB_Garamond, Inter } from 'next/font/google';
 import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
 import './globals.css';
 
 const cardo = Cardo({
@@ -50,7 +51,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${cardo.variable} ${ebGaramond.variable} ${inter.variable}`}
     >
       <body>
-        <main>{children}</main>
+        <a href="#main" className="skip-link">Skip to content</a>
+        <SiteHeader />
+        <main id="main">{children}</main>
         <SiteFooter />
       </body>
     </html>
